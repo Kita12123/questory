@@ -45,17 +45,34 @@
 
 # Project `web` setup
 
+## SvelteKit setup
+**reference:** [SvelteKit Overview](https://svelte.jp/docs/cli/overview)
+1. 
+   ```bash
+   cd apps
+   npx sv create web
+   # Options:
+   #   - Template: SvelteKit minimal
+   #   - TypeScript: Yes, using TypeScript syntax
+   #   - Add Packages:
+   #     - prettier
+   #     - eslint
+   #     - tailwindcss
+   #       - none
+   #   - Package Manager: npm
+   ```
+
 ## shadcn/ui setup
 **reference:** [shadcn/ui Installation](https://ui.shadcn.com/docs/installation/vite)
 1. Initialize Project with shadcn/ui:
    ```bash
-   npx shadcn@latest init --preset b1aKNEsHA --base base --template vite --rtl --pointer
-   # What is your project named? ... web
+   cd web
+   npx shadcn-svelte@latest init --preset b1aKNEsHA
+   # Enter the following options...
    ```
 2. Add shadcn/ui components:
    ```bash
-   npx shadcn@latest add button card dialog input label progress tabs
-   npm install lucide-react
+   npx shadcn-svelte@latest add button card dialog input label progress tabs
    ```
 
 ## Orval setup
@@ -70,13 +87,4 @@
 4. Generate OpenAPI TypeScript client:
    ```bash
    npx orval --config ./orval.config.ts
-   ```
-
-## Puck setup
-**reference:** [Puck Get Started](https://puckeditor.com/docs/getting-started)
-1. Create `config.tsx` file in `apps/web/src/lib/puck/` directory.
-2. Install Dependencies:
-   ```bash
-   npm install @measured/puck --save-dev
-   npm install react-router-dom
    ```

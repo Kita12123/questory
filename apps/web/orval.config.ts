@@ -1,25 +1,25 @@
-import { defineConfig } from "orval";
+import { defineConfig } from 'orval';
 
 export default defineConfig({
-    questory: {
-        input: {
-            target: "../../packages/openapi/openapi.yaml",
-        },
-        output: {
-            mode: "tags-split",
-            target: "src/generated/api.ts",
-            schemas: "src/generated/model",
-            client: "react-query",
+	questory: {
+		input: {
+			target: '../../packages/openapi/openapi.yaml'
+		},
+		output: {
+			mode: 'tags-split',
+			target: 'src/generated/api.ts',
+			schemas: 'src/generated/model',
+			client: 'react-query',
 
-            baseUrl: {
-                getBaseUrlFromSpecification: true,
-            },
+			baseUrl: {
+				getBaseUrlFromSpecification: true
+			},
 
-            override: {
-                fetch: {
-                    includeHttpResponseReturnType: false,
-                },
-            },
-        },
-    },
+			override: {
+				fetch: {
+					includeHttpResponseReturnType: false
+				}
+			}
+		}
+	}
 });
