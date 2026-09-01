@@ -7,8 +7,8 @@ export default defineConfig({
 		},
 		output: {
 			mode: 'tags-split',
-			target: 'src/generated/api.ts',
-			schemas: 'src/generated/model',
+			target: 'src/lib/generated/api.ts',
+			schemas: 'src/lib/generated/model',
 			client: 'react-query',
 
 			baseUrl: {

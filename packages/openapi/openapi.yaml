@@ -57,6 +57,22 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /api/v1/register:
+    post:
+      tags:
+        - Auth
+      operationId: register
+      summary: Register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          $ref: "#/components/responses/Success"
+
   /api/v1/me:
     get:
       tags:
@@ -365,6 +381,18 @@ components:
       properties:
         token:
           type: string
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
     User:
       type: object
       required:
@@ -689,6 +717,10 @@ components:
           format: date-time
 
   responses:
+
+    Success:
+      description: Successful operation
+
     Unauthorized:
       description: Unauthorized
 
