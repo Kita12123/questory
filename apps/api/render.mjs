@@ -12,6 +12,10 @@ const { handler } = await import("../web/build/handler.js");
 const api = getRequestListener(app.fetch);
 const server = createServer((req, res) => {
     const path = req.url.split("?")[0];
+    if (path === "/live") {
+        res.writeHead(200, { "Content-Type": "text/plain" });
+        return res.end("ok");
+    }
     if (/^\/(api|health|docs|openapi\.json|crud\.json)(\/|$)/.test(path)) {
         return api(req, res);
     }
