@@ -33,8 +33,7 @@
     "generate": "npm run generate:openapi && npm run generate:zenstack",
     "generate:openapi": "openapi-typescript ../../packages/openapi/openapi.yaml -o src/generated/contract.ts",
     "generate:zenstack": "zen generate -o src/generated/zenstack && node --import tsx scripts/schema-docs.mjs",
-    "db:migrate": "zen migrate dev",
-    "db:deploy": "zen migrate deploy",
+    "db:push": "zen db push --schema schema.zmodel",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "type": "module"

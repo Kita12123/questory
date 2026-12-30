@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
 test("Questory authenticated API and tenant isolation", async t => {
-    if (!process.env.TEST_DATABASE_URL) throw Error("Set TEST_DATABASE_URL to a migrated test database");
+    if (!process.env.TEST_DATABASE_URL) throw Error("Set TEST_DATABASE_URL to a test database initialized with db:push");
     process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
     process.env.BETTER_AUTH_SECRET = randomUUID() + randomUUID();
     process.env.WEB_ORIGIN = "http://localhost:5173";

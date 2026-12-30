@@ -2,14 +2,23 @@
 
 [初回セットアップ](README.md)の後、リポジトリのルートで実行します。
 
-- [schema.zmodel](apps/api/schema.zmodel) でモデル、所有者の認可、公開する CRUD 操作を編集します。DB 構造を変更するときは開発 DB に対して `npm run db:migrate -w api -- --name 変更名` を実行し、生成された SQL を確認します。
+- [schema.zmodel](apps/api/schema.zmodel) でモデル、所有者の認可、公開する CRUD 操作を編集します。
 - [業務 API 契約](packages/openapi/openapi.yaml) でリクエストとレスポンスを定義します。Hono はこのファイルを実行時にも読み込むため、デプロイ時はリポジトリのディレクトリ構成を維持してください。
 - `npm run generate -w api` で ZenStack のスキーマ、公開操作リスト、OpenAPI の型を生成します。Web クライアントは `npm run generate -w web` で更新します。
 - `npm run build -w api` でビルドし、`npm start -w api` で起動します。Web の検査は `npm run check -w web` です。
 
-## DB の移行
+## DB 構造の変更
 
-初期マイグレーションの SQL と識別子は維持しています。`npm run db:deploy -w api` は未適用のマイグレーションを適用します。Better Auth 用に User に emailVerified と image を追加し、Account、Session、Verification を作成します。以前の仮ログインで使った既存ユーザーにはパスワードがないため、別途本人確認を伴うアカウント移行が必要です。
+`schema.zmodel` を編集し、`DATABASE_URL` が対象の DB を指すことを確認してから実行します。
+
+```sh
+npm run generate:zenstack -w api
+npm run db:push -w api
+```
+
+`db:push` は現在のスキーマと DB の差分を直接反映します。変更履歴は `schema.zmodel` と `docs/schema/` の Git 差分で管理します。データ消失の警告が出た場合は、反映前にバックアップと既存データの移し替え方法を確認してください。
+
+以前の仮ログインで使った既存ユーザーにはパスワードがないため、別途本人確認を伴うアカウント移行が必要です。
 
 ## 結合テスト
 
@@ -17,7 +26,7 @@
 
 ```sh
 export TEST_DATABASE_URL=postgresql://localhost/questory_test
-DATABASE_URL="$TEST_DATABASE_URL" npm run db:deploy -w api
+DATABASE_URL="$TEST_DATABASE_URL" npm run db:push -w api
 npm test -w api
 ```
 

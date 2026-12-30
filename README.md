@@ -16,7 +16,7 @@ openssl rand -hex 32
 
 ```sh
 npm run generate -w api
-npm run db:deploy -w api
+npm run db:push -w api
 npm run dev -w api
 ```
 
