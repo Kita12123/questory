@@ -7,7 +7,8 @@ export class ApiError extends Error {
 }
 
 export async function request<T>(url: string, options?: RequestInit): Promise<T> {
-	const target = new URL(url, env.PUBLIC_API_URL || 'http://localhost:3000');
+	const base = env.PUBLIC_API_URL || (import.meta.env.DEV ? 'http://localhost:3000' : '');
+	const target = base ? new URL(url, base) : url;
 	const response = await fetch(target, { ...options, credentials: 'include' });
 	if (!response.ok) throw new ApiError(response.status);
 	const text = await response.text();

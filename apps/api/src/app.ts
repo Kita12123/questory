@@ -61,7 +61,7 @@ let spec: ReturnType<typeof rpcSpec> | undefined;
 app.get("/crud.json", async c => c.json(await (spec ??= rpcSpec())));
 app.get("/health", async c => {
     const database = await pool.query("SELECT 1").then(() => "ok", () => "error");
-    return c.json({ status: "ok", database });
+    return c.json({ status: database, database }, database === "ok" ? 200 : 503);
 });
 app.on(["GET", "POST"], "/api/auth/*", c => auth.handler(c.req.raw));
 
