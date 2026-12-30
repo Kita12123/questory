@@ -15,7 +15,7 @@ services:
     healthCheckPath: /live
     envVars:
       - key: NODE_VERSION
-        value: "24.16.0"
+        value: "26.15.1"
       - key: BETTER_AUTH_SECRET
         generateValue: true
       - key: DATABASE_URL
