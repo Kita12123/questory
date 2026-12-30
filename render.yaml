@@ -25,5 +25,6 @@ services:
 databases:
   - name: questory-db
     region: singapore
-    plan: free
+    plan: 0.1c-256mb
+    diskSizeGB: 1
     ipAllowList: []
