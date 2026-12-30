@@ -10,6 +10,9 @@ servers:
   - url: http://localhost:3000
     description: Local
 
+security:
+  - session: []
+
 tags:
   - name: Health
   - name: Auth
@@ -26,6 +29,7 @@ paths:
       tags:
         - Health
       operationId: getHealth
+      security: []
       summary: Health check
       responses:
         "200":
@@ -40,6 +44,7 @@ paths:
       tags:
         - Auth
       operationId: login
+      security: []
       summary: Login
       requestBody:
         required: true
@@ -62,6 +67,7 @@ paths:
       tags:
         - Auth
       operationId: register
+      security: []
       summary: Register
       requestBody:
         required: true
@@ -322,7 +328,7 @@ paths:
       tags:
         - Exchange Rates
       operationId: getExchangeRates
-      summary: Get latest exchange rates
+      summary: Get latest exchange rates (JPY base)
       responses:
         "200":
           description: Latest exchange rates
@@ -330,8 +336,16 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ExchangeRates"
+        "503":
+          description: Exchange rates unavailable
 
 components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
+      description: Sign in via /api/v1/login or /api/auth/sign-in/email. HTTPS uses the __Secure- prefix.
   parameters:
     GroupId:
       name: groupId
@@ -374,6 +388,8 @@ components:
         password:
           type: string
           format: password
+          minLength: 8
+          maxLength: 128
     LoginResponse:
       type: object
       required:
@@ -393,6 +409,8 @@ components:
         password:
           type: string
           format: password
+          minLength: 8
+          maxLength: 128
     User:
       type: object
       required:
@@ -505,6 +523,7 @@ components:
           type: string
           minLength: 3
           maxLength: 3
+          pattern: "^[A-Z]{3}$"
           example: JPY
 
     Purchase:
@@ -525,6 +544,7 @@ components:
           type: string
           minLength: 3
           maxLength: 3
+          pattern: "^[A-Z]{3}$"
           example: JPY
         purchasedAt:
           type: string
@@ -571,6 +591,7 @@ components:
           type: string
           minLength: 3
           maxLength: 3
+          pattern: "^[A-Z]{3}$"
           example: JPY
 
     Dashboard:
@@ -690,6 +711,7 @@ components:
           type: string
           minLength: 3
           maxLength: 3
+          pattern: "^[A-Z]{3}$"
           example: JPY
         purchasedAt:
           type: string

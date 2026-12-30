@@ -1,90 +1,28 @@
-# SETUP
+# API の開発
 
-# Project `api` setup
-1. Create `apps/api/` directory.
-   ```bash
-   mkdir apps/api
-   cd apps/api
-   ```
+[初回セットアップ](README.md)の後、リポジトリのルートで実行します。
 
-## Prisma setup
-**reference:** [Prisma ORM Quickstart](https://www.prisma.io/docs/prisma-postgres/quickstart/prisma-orm)
-1. Create `schema.prisma` file in `apps/api/prisma/` directory.
-2. Create `prisma.config.ts` file in `apps/api/` directory.
-3. Create `.env` file in `apps/api/` directory and add your database connection string:
-   ```
-   DATABASE_URL=postgresql://<username>:<password>@<host>:<port>/<database>?schema=public
-   ```
-4. Install Dependencies:
-   ```bash
-   npm install prisma @types/node --save-dev
-   npm install @prisma/client @prisma/adapter-pg dotenv
-   ```
-5. Database migration:
-   ```bash
-   npx create-db
-   npx prisma migrate dev --name init
-   ```
-6. Generate Prisma Client:
-   ```bash
-   npx prisma generate
-   ```
+- [schema.zmodel](apps/api/schema.zmodel) でモデル、所有者の認可、公開する CRUD 操作を編集します。DB 構造を変更するときは開発 DB に対して `npm run db:migrate -w api -- --name 変更名` を実行し、生成された SQL を確認します。
+- [業務 API 契約](packages/openapi/openapi.yaml) でリクエストとレスポンスを定義します。Hono はこのファイルを実行時にも読み込むため、デプロイ時はリポジトリのディレクトリ構成を維持してください。
+- `npm run generate -w api` で ZenStack のスキーマ、公開操作リスト、OpenAPI の型を生成します。Web クライアントは `npm run generate -w web` で更新します。
+- `npm run build -w api` でビルドし、`npm start -w api` で起動します。Web の検査は `npm run check -w web` です。
 
-## Fastify setup
-**reference:** [Fastify OpenAPI TypeScript Generator](https://github.com/quinck-io/fastify-openapi-typescript-generator)
-1. Create `openapi.yaml` file in `packages/openapi` directory.
-2. Create `openapi-ts.config.ts` file in `apps/api/` directory.
-3. Install Dependencies:
-   ```bash
-   npm install @walecloud/fastify-openapi-typescript-generator --save-dev
-   ```
-4. Generate OpenAPI TypeScript types:
-   ```bash
-   npx fastify-openapi-typescript -i ../../packages/openapi/openapi.yaml -o ./src/generated/openapi
-   ```
+## DB の移行
 
-# Project `web` setup
+初期マイグレーションの SQL と識別子は維持しています。`npm run db:deploy -w api` は未適用のマイグレーションを適用します。Better Auth 用に User に emailVerified と image を追加し、Account、Session、Verification を作成します。以前の仮ログインで使った既存ユーザーにはパスワードがないため、別途本人確認を伴うアカウント移行が必要です。
 
-## SvelteKit setup
-**reference:** [SvelteKit Overview](https://svelte.jp/docs/cli/overview)
-1. 
-   ```bash
-   cd apps
-   npx sv create web
-   # Options:
-   #   - Template: SvelteKit minimal
-   #   - TypeScript: Yes, using TypeScript syntax
-   #   - Add Packages:
-   #     - prettier
-   #     - eslint
-   #     - tailwindcss
-   #       - none
-   #   - Package Manager: npm
-   ```
+## 結合テスト
 
-## shadcn/ui setup
-**reference:** [shadcn/ui Installation](https://ui.shadcn.com/docs/installation/vite)
-1. Initialize Project with shadcn/ui:
-   ```bash
-   cd web
-   npx shadcn-svelte@latest init --preset b1aKNEsHA
-   # Enter the following options...
-   ```
-2. Add shadcn/ui components:
-   ```bash
-   npx shadcn-svelte@latest add button card dialog input label progress tabs
-   ```
+使い捨ての PostgreSQL を用意し、専用の接続先を指定してください。テストはランダムなメールアドレスでユーザーを作成し、終了時に削除します。
 
-## Orval setup
-**reference:** [Orval installation](https://orval.dev/docs/installation) and [Orval Quickstart](https://orval.dev/docs/quick-start)
-1. Create `openapi.yaml` file in `packages/openapi` directory.
-2. Create `orval.config.ts` file in `apps/web/` directory.
-3. Install Dependencies:
-   ```bash
-   npm install orval --save-dev
-   npm install @tanstack/react-query
-   ```
-4. Generate OpenAPI TypeScript client:
-   ```bash
-   npx orval --config ./orval.config.ts
-   ```
+```sh
+export TEST_DATABASE_URL=postgresql://localhost/questory_test
+DATABASE_URL="$TEST_DATABASE_URL" npm run db:deploy -w api
+npm test -w api
+```
+
+## 設定
+
+- `BETTER_AUTH_URL` は API のオリジン、`WEB_ORIGIN` は Cookie 付きアクセスを許可する Web のオリジンです。開発時は両方とも localhost に揃えます。公開環境では HTTPS を使い、同一サイト内に配置します。
+- `BETTER_AUTH_SECRET` は環境ごとにランダムな値を設定します。リポジトリには含めません。
+- Web の API 接続先は OpenAPI の servers を使います。変更後は Web クライアントを再生成します。

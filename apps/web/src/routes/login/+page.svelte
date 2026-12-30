@@ -14,23 +14,20 @@
 	// Orvalで生成されたAPI Client
 	import { login } from '$lib/generated/auth/auth';
 
-	let email = '';
-	let password = '';
-	let errorMessage = '';
-	let isLoading = false;
+	let email = $state('');
+	let password = $state('');
+	let errorMessage = $state('');
+	let isLoading = $state(false);
 
 	async function handleSubmit() {
 		errorMessage = '';
 		isLoading = true;
 
 		try {
-			const response = await login({
+			await login({
 				email,
 				password
 			});
-
-			// 認証情報の保存方法はBackendの仕様に合わせる
-			console.log(response);
 
 			await goto('/dashboard');
 		} catch (error) {

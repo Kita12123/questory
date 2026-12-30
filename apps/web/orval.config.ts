@@ -9,16 +9,15 @@ export default defineConfig({
 			mode: 'tags-split',
 			target: 'src/lib/generated/api.ts',
 			schemas: 'src/lib/generated/model',
-			client: 'react-query',
+			client: 'fetch',
 
 			baseUrl: {
 				getBaseUrlFromSpecification: true
 			},
 
 			override: {
-				fetch: {
-					includeHttpResponseReturnType: false
-				}
+				mutator: { path: './src/lib/request.ts', name: 'request' },
+				fetch: { includeHttpResponseReturnType: false }
 			}
 		}
 	}

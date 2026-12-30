@@ -1,0 +1,164 @@
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+plugin policy {
+  provider = "@zenstackhq/plugin-policy"
+}
+
+plugin apiSlicing {
+  provider = "zenstack-api-slicing"
+}
+
+plugin documentation {
+  provider = "zenstack-docs-plugin"
+  output = "../../docs/schema"
+  title = "Questory データモデル"
+  generateErd = true
+  erdFormat = "mmd"
+}
+
+/// Better Auth のセッションから取得し、所有者の判定に使うユーザー ID。
+type Auth {
+  id String
+  @@auth
+}
+
+/// 利用者のプロフィール。本人のみ参照でき、登録と変更は Better Auth が担当します。
+model User {
+  emailVerified Boolean @default(false)
+  image String?
+  accounts Account[]
+  sessions Session[]
+  @@allow('read', id == auth().id)
+  @@api('none')
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  groups    Group[]
+}
+
+/// 利用者ごとに欲しいものをまとめるグループ。所有者と ID は変更できません。
+model Group {
+  @@api('all')
+  @@allow('all', auth() != null && userId == auth().id)
+
+  id          String   @id @default(uuid()) @db.Uuid @deny('update', true)
+  userId      String   @db.Uuid @deny('update', true)
+  name        String @length(1, 100)
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       Item[]
+
+  @@index([userId])
+}
+
+/// グループに属する商品。予算案と一緒に業務 API から登録・更新します。
+model Item {
+  @@api('read,delete')
+  @@allow('all', auth() != null && group.userId == auth().id)
+
+  id          String   @id @default(uuid()) @db.Uuid
+  groupId     String   @db.Uuid
+  name        String
+  description String?
+  url         String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  group       Group      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  plans       ItemPlan[]
+  purchase    Purchase?
+
+  @@index([groupId])
+}
+
+/// 商品の優先度別の予算案。業務 API では優先度 1・2・3 を各 1 件登録します。
+model ItemPlan {
+  @@api('read')
+  @@allow('all', auth() != null && item.group.userId == auth().id)
+
+  id        String   @id @default(uuid()) @db.Uuid
+  itemId    String   @db.Uuid
+  priority  Int
+  amount    Decimal
+  currency  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, priority])
+  @@index([itemId])
+}
+
+/// 商品の購入記録。商品ごとに最大 1 件で、取り消すと未購入に戻ります。
+model Purchase {
+  @@api('read')
+  @@allow('all', auth() != null && item.group.userId == auth().id)
+
+  id          String   @id @default(uuid()) @db.Uuid
+  itemId      String   @unique @db.Uuid
+  amount      Decimal
+  currency    String
+  purchasedAt DateTime @default(now())
+  memo        String?
+  createdAt   DateTime @default(now())
+
+  item        Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+/// Better Auth が管理するログインセッション。公開 CRUD の対象外です。
+model Session {
+  id String @id @default(uuid()) @db.Uuid
+  token String @unique
+  userId String @db.Uuid
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@api('none')
+}
+
+/// 利用者と認証プロバイダーの紐付け。認証情報は Better Auth が管理します。
+model Account {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  accountId String
+  providerId String
+  accessToken String?
+  refreshToken String?
+  idToken String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope String?
+  password String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@unique([providerId, accountId])
+  @@api('none')
+}
+
+/// Better Auth が管理する有効期限付きの検証データ。公開 CRUD の対象外です。
+model Verification {
+  id String @id @default(uuid()) @db.Uuid
+  identifier String
+  value String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([identifier])
+  @@api('none')
+}

@@ -1,0 +1,22 @@
+import { betterAuth } from "better-auth";
+import { openAPI } from "better-auth/plugins";
+import { pool } from "./db.js";
+
+export const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:5173";
+export const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+if ((process.env.BETTER_AUTH_SECRET?.length ?? 0) < 32) {
+    throw new Error("Set BETTER_AUTH_SECRET to at least 32 random characters");
+}
+
+export const auth = betterAuth({
+    baseURL,
+    trustedOrigins: [webOrigin],
+    database: pool,
+    advanced: { database: { generateId: () => crypto.randomUUID() } },
+    user: { modelName: "User" },
+    session: { modelName: "Session" },
+    account: { modelName: "Account" },
+    verification: { modelName: "Verification" },
+    emailAndPassword: { enabled: true, autoSignIn: false },
+    plugins: [openAPI()],
+});

@@ -14,12 +14,12 @@
 
 	import { register } from '$lib/generated/auth/auth';
 
-	let email = '';
-	let password = '';
-	let passwordConfirmation = '';
+	let email = $state('');
+	let password = $state('');
+	let passwordConfirmation = $state('');
 
-	let errorMessage = '';
-	let isLoading = false;
+	let errorMessage = $state('');
+	let isLoading = $state(false);
 
 	async function handleSubmit() {
 		errorMessage = '';

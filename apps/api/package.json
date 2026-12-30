@@ -3,25 +3,39 @@
   "version": "1.0.0",
   "devDependencies": {
     "@types/node": "^26.2.0",
-    "@walecloud/fastify-openapi-typescript-generator": "^1.5.0",
-    "prisma": "^7.9.1",
+    "@types/pg": "^8",
+    "@zenstackhq/cli": "3.10.5",
+    "openapi-typescript": "^7",
     "tsx": "^4.19.0",
-    "typescript": "^5.x"
+    "typescript": "^5.x",
+    "zenstack-docs-plugin": "0.2.1"
   },
   "dependencies": {
-    "@fastify/cors": "^11.3.0",
-    "@prisma/adapter-pg": "^7.9.1",
-    "@prisma/client": "^7.9.1",
+    "@hono/node-server": "^1",
+    "@hono/swagger-ui": "^0.5",
+    "@zenstackhq/orm": "3.10.5",
+    "@zenstackhq/plugin-policy": "3.10.5",
+    "@zenstackhq/schema": "3.10.5",
+    "@zenstackhq/server": "3.10.5",
+    "ajv": "^8",
+    "ajv-formats": "^3",
+    "better-auth": "1.7.32",
     "dotenv": "^17.4.2",
-    "fastify": "^5.12.0",
-    "fastify-openapi-glue": "^4.11.4"
+    "hono": "^4",
+    "pg": "^8",
+    "yaml": "^2",
+    "zenstack-api-slicing": "0.1.0"
   },
   "scripts": {
     "dev": "tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "generate": "npm run generate:openapi && npm run generate:prisma",
-    "generate:openapi": "fastify-openapi-typescript --input ../../packages/openapi/openapi.yaml --output ./src/generated/openapi",
-    "generate:prisma": "prisma generate"
-  }
+    "generate": "npm run generate:openapi && npm run generate:zenstack",
+    "generate:openapi": "openapi-typescript ../../packages/openapi/openapi.yaml -o src/generated/contract.ts",
+    "generate:zenstack": "zen generate -o src/generated/zenstack && node --import tsx scripts/schema-docs.mjs",
+    "db:migrate": "zen migrate dev",
+    "db:deploy": "zen migrate deploy",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "type": "module"
 }
