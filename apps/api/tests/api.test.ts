@@ -48,56 +48,74 @@ test("Questory authenticated API and tenant isolation", async t => {
     assert.ok(!spec.paths["/account/findMany"]);
     assert.ok(!spec.components.schemas.AccountWhereInput);
     assert.ok(!spec.components.schemas.Group.properties.items);
-    await request("/api/v1/groups", 401);
-    await request("/api/crud/group/findMany", 401);
+    const prefix = "/api/crud/$procs/";
+    const queries = ["dashboard", "groupDetail", "getItem", "exchangeRates"];
+    const mutations = ["createItem", "updateItem", "purchaseItem", "cancelPurchase"];
+    for (const name of queries) assert.ok(spec.paths["/$procs/" + name].get);
+    for (const name of mutations) assert.ok(spec.paths["/$procs/" + name].post);
+    assert.ok(spec.components.schemas.ItemData);
+    async function query(name: string, cookie: string, args?: object, status = 200) {
+        const q = args ? "?q=" + encodeURIComponent(JSON.stringify({ args })) : "";
+        return (await request(prefix + name + q, status, cookie)).data.data;
+    }
+    async function mutate(name: string, cookie: string, args: object, status = 200) {
+        return (await request(prefix + name, status, cookie, "POST", { args })).data.data;
+    }
+    const groups = "/api/crud/group/findMany?q=%7B%7D";
+    await request(groups, 401);
+    await request(prefix + "dashboard", 401);
     const a = await account(), b = await account();
-    const groups = "/api/v1/groups";
     const { data: user } = await request("/api/v1/me", 200, a);
-    const { data: group } = await request(groups, 201, a, "POST", { name: "Books" });
-    const path = groups + "/" + group.id;
-    await request(path, 404, b);
-    await request(path, 404, b, "PUT", { name: "Other" });
-    await request(path, 404, b, "DELETE");
-    assert.deepEqual((await request(groups, 200, b)).data, []);
+    const other = (await request("/api/v1/me", 200, b)).data;
+    assert.equal(user.email, emails[0]);
+    await request(prefix + "unknown", 403, a);
+    await request(prefix + "purchaseItem", 400, a);
     await request("/api/crud/account/findMany", 403, a);
     await request("/api/crud/purchase/create", 403, a, "POST", {});
-    const rpc = "/api/crud/group/findMany?q=%7B%7D";
-    assert.deepEqual((await request(rpc, 200, b)).data.data, []);
-    assert.equal((await request(rpc, 200, a)).data.data[0].id, group.id);
-    const other = (await request("/api/v1/me", 200, b)).data;
+    await request("/api/crud/item/create", 403, a, "POST", {});
     await request("/api/crud/group/create", 403, a, "POST", { data: { name: "Wrong", userId: other.id } });
-    await request("/api/crud/group/update", 403, a, "PUT", {
-        where: { id: group.id }, data: { userId: other.id },
-    });
-    await request("/api/crud/group/update", 200, a, "PUT", {
-        where: { id: group.id }, data: { name: "Updated" },
-    });
-    assert.deepEqual((await request(rpc, 200, b)).data.data, []);
+    const groupId = (await request("/api/crud/group/create", 201, a, "POST", {
+        data: { name: "Books", userId: user.id },
+    })).data.data.id;
+    const where = { id: groupId };
+    await request("/api/crud/group/update", 403, a, "PUT", { where, data: { userId: other.id } });
+    await request("/api/crud/group/update", 200, a, "PUT", { where, data: { name: "Updated" } });
+    assert.deepEqual((await request(groups, 200, b)).data.data, []);
+    assert.equal((await request(groups, 200, a)).data.data[0].id, groupId);
+    await query("groupDetail", b, { groupId }, 404);
+    await query("groupDetail", a, { groupId: "invalid" }, 422);
     const plans = [1, 2, 3].map(priority => ({ priority, currency: "JPY", amount: priority * 100 }));
-    const item = { name: "Novel", plans };
-    await request(path + "/items", 422, a, "POST", { ...item, plans: plans.map(() => plans[0]) });
-    await request(path + "/items", 404, b, "POST", item);
-    const { data: created } = await request(path + "/items", 201, a, "POST", item);
-    const itemPath = "/api/v1/items/" + created.id;
-    await request(itemPath, 404, b);
-    await request(itemPath, 200, a, "PUT", item);
-    assert.equal((await request(path, 200, a)).data.priorities[1].remainingBudget, 200);
-    const purchase = { amount: 120, currency: "JPY", purchasedAt: new Date().toISOString() };
-    await request(itemPath + "/purchase", 404, b, "POST", purchase);
-    await request(itemPath + "/purchase", 201, a, "POST", purchase);
-    await request(itemPath + "/purchase", 409, a, "POST", purchase);
-    assert.equal((await request("/api/v1/dashboard", 200, a)).data.progress.percentage, 100);
-    await request(itemPath + "/purchase", 404, b, "DELETE");
-    await request(itemPath + "/purchase", 204, a, "DELETE");
+    const data = { name: "Novel", plans };
+    await mutate("createItem", a, { groupId, data: { ...data, plans: plans.map(() => plans[0]) } }, 422);
+    await mutate("createItem", a, { groupId, data: { ...data, name: "" } }, 422);
+    await mutate("createItem", b, { groupId, data }, 404);
+    const { id: itemId } = await mutate("createItem", a, { groupId, data });
+    await query("getItem", b, { itemId }, 404);
+    assert.equal((await query("getItem", a, { itemId })).plans.length, 3);
+    await mutate("updateItem", a, { itemId, data });
+    assert.equal((await query("groupDetail", a, { groupId })).priorities[1].remainingBudget, 200);
+    const purchase = { itemId, data: { amount: 120, currency: "JPY", purchasedAt: new Date().toISOString() } };
+    await mutate("purchaseItem", b, purchase, 404);
+    await mutate("purchaseItem", a, { itemId, data: { ...purchase.data, amount: -1 } }, 422);
+    await mutate("purchaseItem", a, { itemId, data: { ...purchase.data, purchasedAt: "2026-02-30T00:00:00Z" } }, 422);
+    await mutate("purchaseItem", a, purchase);
+    await mutate("purchaseItem", a, purchase, 409);
+    assert.equal((await query("dashboard", a)).progress.percentage, 100);
+    assert.deepEqual((await query("dashboard", b)).groups, []);
+    await mutate("cancelPurchase", b, { itemId }, 404);
+    assert.equal(await mutate("cancelPurchase", a, { itemId }), true);
+    const outage = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+    await query("exchangeRates", a, undefined, 503);
+    outage.mock.restore();
     t.mock.method(globalThis, "fetch", async () => Response.json({
         base: "JPY", date: "2026-01-02", rates: { USD: 0.01 },
     }));
+    assert.equal((await query("exchangeRates", a)).rates.USD, 0.01);
     const usd = plans.map(plan => ({ ...plan, currency: "USD" }));
-    await request(itemPath, 200, a, "PUT", { ...item, plans: usd });
-    assert.equal((await request(path, 200, a)).data.priorities[0].remainingBudget, 10000);
-    await request(itemPath, 204, a, "DELETE");
-    await request(path, 204, a, "DELETE");
-    assert.equal(user.email, emails[0]);
+    await mutate("updateItem", a, { itemId, data: { ...data, plans: usd } });
+    assert.equal((await query("groupDetail", a, { groupId })).priorities[0].remainingBudget, 10000);
+    await request("/api/crud/item/delete?q=" + encodeURIComponent(JSON.stringify({ where: { id: itemId } })), 200, a, "DELETE");
+    await request("/api/crud/group/delete?q=" + encodeURIComponent(JSON.stringify({ where })), 200, a, "DELETE");
     await request("/api/auth/sign-out", 200, a, "POST", {});
     await request(groups, 401, a);
 });

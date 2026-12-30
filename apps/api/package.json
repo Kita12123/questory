@@ -24,7 +24,7 @@
     "hono": "^4",
     "pg": "^8",
     "yaml": "^2",
-    "zenstack-api-slicing": "0.1.0"
+    "zenstack-api-slicing": "0.2.0"
   },
   "scripts": {
     "dev": "tsx src/server.ts",

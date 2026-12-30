@@ -11,9 +11,7 @@ export default defineConfig({
 			schemas: 'src/lib/generated/model',
 			client: 'fetch',
 
-			baseUrl: {
-				getBaseUrlFromSpecification: true
-			},
+			baseUrl: '',
 
 			override: {
 				mutator: { path: './src/lib/request.ts', name: 'request' },

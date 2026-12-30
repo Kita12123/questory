@@ -13,6 +13,34 @@
 
 [参考記事](https://qiita.com/kitahide12123/items/adc06647520e9c26081f) に沿って、単純なデータ操作と業務処理を分離します。
 
-- /api/crud は ZModel の @@api から生成した操作だけを公開します。関連フィールドを使った検索やネストした書き込みは publicRpc が拒否します。グループの作成時は /api/v1/me で取得した本人の userId を指定します。認証テーブルは非公開です。
-- /api/v1 は既存の画面向けの契約です。商品と予算案の一括更新、購入・取消、集計などはこの API を使います。
-- /api/auth は Better Auth の標準エンドポイントです。認証テーブルの更新は Better Auth が担当します。
+- `/api/crud` は ZenStack RPC の入口です。グループ作成には `/api/v1/me` で取得した本人の userId を指定します。標準 CRUD では関連フィールドの検索やネストした書き込みはできません。
+- `/api/crud/$procs/` 以下で業務処理を実行します。[プロシージャ一覧](../../docs/schema/index.md#procedures)から引数と戻り値を確認できます。
+- `/api/v1` には登録・ログイン・本人情報が残ります。`/api/auth` は Better Auth の標準エンドポイントです。
+
+## 旧 REST API からの変更
+
+下表の移行先はすべて `/api/crud/` からの相対パスです。成功時の値はレスポンスの `data` に入ります。プロシージャの成功時は HTTP 200 です。
+
+| 旧 /api/v1 以下の操作 | 移行先 |
+| --- | --- |
+| GET dashboard | GET `$procs/dashboard` |
+| GET exchange-rates | GET `$procs/exchangeRates` |
+| GET groups、POST groups | GET `group/findMany`、POST `group/create` |
+| PUT groups/{id}、DELETE groups/{id} | PUT `group/update`、DELETE `group/delete` |
+| GET groups/{id} | GET `$procs/groupDetail` |
+| POST groups/{id}/items | POST `$procs/createItem` |
+| GET items/{id}、PUT items/{id} | GET `$procs/getItem`、POST `$procs/updateItem` |
+| DELETE items/{id} | DELETE `item/delete` |
+| POST items/{id}/purchase | POST `$procs/purchaseItem` |
+| DELETE items/{id}/purchase | POST `$procs/cancelPurchase` |
+
+GET の引数は `{"args":{"groupId":"…"}}` のような JSON を URL エンコードしてクエリ `q` に渡します。POST の引数は JSON 本文に入れます。例えば購入取消は次のように呼び出します。
+
+```js
+await fetch('http://localhost:3000/api/crud/$procs/cancelPurchase', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ args: { itemId } }),
+});
+```

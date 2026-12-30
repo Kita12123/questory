@@ -162,3 +162,103 @@ model Verification {
   @@index([identifier])
   @@api('none')
 }
+
+type Progress {
+  purchasedItems Int
+  totalItems Int
+  percentage Float
+}
+
+type GroupProgress {
+  id String
+  name String
+  purchasedItems Int
+  totalItems Int
+  percentage Float
+}
+
+type Dashboard {
+  progress Progress
+  groups GroupProgress[]
+}
+
+type PriorityBudget {
+  priority Int
+  remainingBudget Float
+  currency String
+}
+
+type PlanData {
+  priority Int @gte(1) @lte(3)
+  amount Float @gte(0)
+  currency String @regex('^[A-Z]{3}$')
+}
+
+type ItemData {
+  name String @length(1, 200)
+  description String?
+  url String? @url
+  plans PlanData[] @length(3, 3)
+}
+
+type PurchaseData {
+  amount Float @gte(0)
+  currency String @regex('^[A-Z]{3}$')
+  purchasedAt String
+  memo String?
+}
+
+type PurchaseDetail {
+  id String
+  amount Float
+  currency String
+  purchasedAt String
+  memo String?
+}
+
+type ItemDetail {
+  id String
+  name String
+  description String?
+  url String?
+  plans PlanData[]
+  purchase PurchaseDetail?
+}
+
+type GroupDetail {
+  id String
+  name String
+  progress Progress
+  priorities PriorityBudget[]
+  items ItemDetail[]
+}
+
+type ExchangeRates {
+  base String
+  rates Json
+  updatedAt String
+}
+
+/// 本人の全体とグループ別の購入進捗を取得します。
+procedure dashboard(): Dashboard @@@api('all')
+
+/// 未購入の予算を優先度別に円換算し、商品一覧と進捗を返します。
+procedure groupDetail(groupId: String): GroupDetail @@@api('all')
+
+/// 商品と予算案、購入記録を取得します。
+procedure getItem(itemId: String): ItemDetail @@@api('all')
+
+/// 円を基準とした為替レートを取得します。
+procedure exchangeRates(): ExchangeRates @@@api('all')
+
+/// 商品と優先度 1〜3 の予算案をまとめて登録します。
+mutation procedure createItem(groupId: String, data: ItemData): ItemDetail @@@api('all')
+
+/// 商品を更新し、予算案を同じトランザクションで置き換えます。
+mutation procedure updateItem(itemId: String, data: ItemData): ItemDetail @@@api('all')
+
+/// 未購入の商品に購入記録を作成します。
+mutation procedure purchaseItem(itemId: String, data: PurchaseData): PurchaseDetail @@@api('all')
+
+/// 購入記録を取り消し、商品を未購入に戻します。
+mutation procedure cancelPurchase(itemId: String): Boolean @@@api('all')

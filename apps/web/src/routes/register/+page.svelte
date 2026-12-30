@@ -1,4 +1,7 @@
 <script lang="ts">
+	import logo from '$lib/assets/favicon.svg';
+	import hills from '$lib/assets/hills.svg';
+	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 
 	import { Button } from '$lib/components/ui/button';
@@ -37,8 +40,8 @@
 				password
 			});
 
-			await goto('/login');
-		} catch (error) {
+			await goto(resolve('/login'));
+		} catch {
 			errorMessage = 'アカウントの作成に失敗しました。';
 		} finally {
 			isLoading = false;
@@ -50,8 +53,17 @@
 	<title>アカウント作成 | Questory</title>
 </svelte:head>
 
-<div class="flex min-h-screen items-center justify-center bg-muted/40 px-4">
-	<Card class="w-full max-w-md">
+<div class="flex min-h-screen items-center justify-center bg-[#f2f7f4] px-4 py-8">
+	<Card class="w-full max-w-md overflow-hidden pt-0 shadow-sm">
+		<div
+			class="flex h-28 items-center gap-2 bg-[#d9efe4] px-6 text-2xl font-bold text-[#13493f]"
+			style:background-image={'url(' + hills + ')'}
+			style:background-repeat="no-repeat"
+			style:background-position="right bottom"
+			style:background-size="54% auto"
+		>
+			<img src={logo} alt="" width="32" />Questory
+		</div>
 		<CardHeader class="space-y-1">
 			<CardTitle class="text-2xl">アカウントを作成</CardTitle>
 
@@ -72,6 +84,7 @@
 					<Input
 						id="email"
 						type="email"
+						autocomplete="email"
 						bind:value={email}
 						placeholder="you@example.com"
 						required
@@ -84,8 +97,11 @@
 					<Input
 						id="password"
 						type="password"
+						minlength={8}
+						maxlength={128}
+						autocomplete="new-password"
 						bind:value={password}
-						placeholder="パスワード"
+						placeholder="8文字以上"
 						required
 					/>
 				</div>
@@ -96,6 +112,9 @@
 					<Input
 						id="password-confirmation"
 						type="password"
+						minlength={8}
+						maxlength={128}
+						autocomplete="new-password"
 						bind:value={passwordConfirmation}
 						placeholder="パスワードをもう一度入力"
 						required
@@ -108,7 +127,7 @@
 					</p>
 				{/if}
 
-				<Button type="submit" class="w-full" disabled={isLoading}>
+				<Button type="submit" class="w-full bg-[#166258] hover:bg-[#104f47]" disabled={isLoading}>
 					{isLoading ? '作成中...' : 'アカウントを作成'}
 				</Button>
 			</form>
@@ -116,7 +135,7 @@
 			<div class="mt-6 text-center text-sm">
 				<span class="text-muted-foreground"> すでにアカウントをお持ちですか？ </span>
 
-				<a href="/login" class="ml-1 underline underline-offset-4"> ログイン </a>
+				<a href={resolve('/login')} class="ml-1 underline underline-offset-4"> ログイン </a>
 			</div>
 		</CardContent>
 	</Card>

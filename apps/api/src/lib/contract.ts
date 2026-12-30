@@ -24,9 +24,3 @@ export async function body<K extends keyof Models>(c: Context, name: K): Promise
     }
     return data;
 }
-
-const isUuid = ajv.compile({ type: "string", format: "uuid" });
-export function validateId(id: string) {
-    if (!isUuid(id)) throw new HTTPException(422);
-    return id;
-}

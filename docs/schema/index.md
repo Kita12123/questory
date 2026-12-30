@@ -4,9 +4,9 @@
 
 This documentation describes a [ZModel](https://zenstack.dev/docs/reference/zmodel/overview) schema — the data modeling language used by [ZenStack](https://zenstack.dev/).
 
-> 8 models · 1 type
+> 8 models · 12 types · 8 procedures
 
-[Models](#models) · [Types](#types) · [Relationships](./relationships.md) · [ERD](#erd)
+[Models](#models) · [Types](#types) · [Procedures](#procedures) · [Relationships](./relationships.md) · [ERD](#erd)
 
 <a id="models"></a>
 
@@ -26,6 +26,30 @@ This documentation describes a [ZModel](https://zenstack.dev/docs/reference/zmod
 ## 🧩 Types
 
 - [Auth](./types/Auth.md) — Better Auth のセッションから取得し、所有者の判定に使うユーザー ID。
+- [Dashboard](./types/Dashboard.md)
+- [ExchangeRates](./types/ExchangeRates.md)
+- [GroupDetail](./types/GroupDetail.md)
+- [GroupProgress](./types/GroupProgress.md)
+- [ItemData](./types/ItemData.md)
+- [ItemDetail](./types/ItemDetail.md)
+- [PlanData](./types/PlanData.md)
+- [PriorityBudget](./types/PriorityBudget.md)
+- [Progress](./types/Progress.md)
+- [PurchaseData](./types/PurchaseData.md)
+- [PurchaseDetail](./types/PurchaseDetail.md)
+
+<a id="procedures"></a>
+
+## ⚡ Procedures
+
+- [cancelPurchase](./procedures/cancelPurchase.md) · *mutation* — 購入記録を取り消し、商品を未購入に戻します。
+- [createItem](./procedures/createItem.md) · *mutation* — 商品と優先度 1〜3 の予算案をまとめて登録します。
+- [dashboard](./procedures/dashboard.md) · *query* — 本人の全体とグループ別の購入進捗を取得します。
+- [exchangeRates](./procedures/exchangeRates.md) · *query* — 円を基準とした為替レートを取得します。
+- [getItem](./procedures/getItem.md) · *query* — 商品と予算案、購入記録を取得します。
+- [groupDetail](./procedures/groupDetail.md) · *query* — 未購入の予算を優先度別に円換算し、商品一覧と進捗を返します。
+- [purchaseItem](./procedures/purchaseItem.md) · *mutation* — 未購入の商品に購入記録を作成します。
+- [updateItem](./procedures/updateItem.md) · *mutation* — 商品を更新し、予算案を同じトランザクションで置き換えます。
 
 <a id="erd"></a>
 

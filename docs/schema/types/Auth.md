@@ -37,3 +37,7 @@ type Auth {
 ## 📚 References
 
 - [ZModel types — ZenStack documentation](https://zenstack.dev/docs/reference/zmodel/type)
+
+---
+
+Next: [Dashboard](./Dashboard.md)
