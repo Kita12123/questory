@@ -59,6 +59,16 @@ async function rpcSpec() {
         const operation = path?.get ?? path?.post;
         if (operation?.responses) operation.responses["503"] = { description: "Exchange rates unavailable" };
     }
+    spec.paths["/health"] = {
+        get: {
+            servers: [{ url: "/" }],
+            security: [],
+            responses: {
+                "200": { description: "Database available" },
+                "503": { description: "Database unavailable" },
+            },
+        },
+    };
     spec.servers = [{ url: rpcPath }];
     return spec;
 }
@@ -66,7 +76,7 @@ let spec: ReturnType<typeof rpcSpec> | undefined;
 app.on("GET", ["/openapi.json", "/crud.json"], async c => c.json(await (spec ??= rpcSpec())));
 app.get("/health", async c => {
     const database = await pool.query("SELECT 1").then(() => "ok", () => "error");
-    return c.json({ status: "ok", database });
+    return c.json({ status: database, database }, database === "ok" ? 200 : 503);
 });
 app.on(["GET", "POST"], "/api/auth/*", c => auth.handler(c.req.raw));
 

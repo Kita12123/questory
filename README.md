@@ -8,7 +8,7 @@
 
 ## ローカル起動
 
-Node.js 24 と PostgreSQL を用意し、リポジトリのルートで実行します。
+Node.js 26.15.1 と PostgreSQL を用意し、リポジトリのルートで実行します。
 
 ```sh
 npm install

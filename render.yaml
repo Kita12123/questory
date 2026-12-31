@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: questory
+    runtime: node
+    branch: main
+    autoDeployTrigger: off
+    region: singapore
+    plan: free
+    buildCommand: >-
+      npm install --include=dev &&
+      npm run build
+    startCommand: npm run db:push -w api && node apps/api/render.mjs
+    # Frequent Render probes must not keep Neon's compute awake.
+    healthCheckPath: /live
+    envVars:
+      - key: NODE_VERSION
+        value: "26.15.1"
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
