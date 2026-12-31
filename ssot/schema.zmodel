@@ -13,7 +13,7 @@ plugin apiSlicing {
 
 plugin documentation {
   provider = "zenstack-docs-plugin"
-  output = "../../docs/schema"
+  output = "../docs/schema"
   title = "Questory データモデル"
   generateErd = true
   erdFormat = "mmd"

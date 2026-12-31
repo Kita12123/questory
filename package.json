@@ -3,9 +3,11 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "ssot"
   ],
-  "devDependencies": {
-    "orval": "^8.24.0"
+  "scripts": {
+    "generate": "npm run generate -w @questory/ssot",
+    "db:push": "npm run db:push -w api",
+    "build": "npm run generate && npm run build -w api && npm run build -w web"
   }
 }

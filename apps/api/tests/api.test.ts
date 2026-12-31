@@ -30,9 +30,9 @@ test("Questory authenticated API and tenant isolation", async t => {
         const email = randomUUID() + "@example.com";
         emails.push(email);
         const credentials = { email, password: randomUUID() };
-        await request("/api/v1/register", 201, "", "POST", credentials);
-        await request("/api/v1/login", 401, "", "POST", { email, password: randomUUID() });
-        const { cookie } = await request("/api/v1/login", 200, "", "POST", credentials);
+        await request("/api/auth/sign-up/email", 200, "", "POST", { ...credentials, name: "Test" });
+        await request("/api/auth/sign-in/email", 401, "", "POST", { email, password: randomUUID() });
+        const { cookie } = await request("/api/auth/sign-in/email", 200, "", "POST", credentials);
         assert.ok(cookie);
         return cookie;
     }
@@ -40,10 +40,11 @@ test("Questory authenticated API and tenant isolation", async t => {
     assert.equal((await request("/health", 200)).data.database, "ok");
     await request("/docs", 200);
     await request("/docs/crud", 200);
-    await request("/openapi.json", 200);
+    const openapi = (await request("/openapi.json", 200)).data;
     await request("/api/auth/reference", 200);
     await request("/api/auth/open-api/generate-schema", 200);
     const spec = (await request("/crud.json", 200)).data;
+    assert.deepEqual(openapi, spec);
     assert.ok(spec.paths["/group/findMany"]);
     assert.ok(!spec.paths["/account/findMany"]);
     assert.ok(!spec.components.schemas.AccountWhereInput);
@@ -65,8 +66,8 @@ test("Questory authenticated API and tenant isolation", async t => {
     await request(groups, 401);
     await request(prefix + "dashboard", 401);
     const a = await account(), b = await account();
-    const { data: user } = await request("/api/v1/me", 200, a);
-    const other = (await request("/api/v1/me", 200, b)).data;
+    const user = (await request("/api/auth/get-session", 200, a)).data.user;
+    const other = (await request("/api/auth/get-session", 200, b)).data.user;
     assert.equal(user.email, emails[0]);
     await request(prefix + "unknown", 403, a);
     await request(prefix + "purchaseItem", 400, a);

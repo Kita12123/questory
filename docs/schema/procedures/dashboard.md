@@ -1,4 +1,4 @@
-<!-- Generated from apps/api/schema.zmodel. Do not edit. -->
+<!-- Generated from ssot/schema.zmodel. Do not edit. -->
 
 [Index](../index.md) / [Procedures](../index.md#procedures) / `dashboard`
 

@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { openAPI } from "better-auth/plugins";
+import { schema } from "@questory/ssot/schema";
 import { pool } from "./db.js";
 
 export const webOrigin = process.env.WEB_ORIGIN ?? "http://localhost:5173";
@@ -13,10 +14,10 @@ export const auth = betterAuth({
     trustedOrigins: [webOrigin],
     database: pool,
     advanced: { database: { generateId: () => crypto.randomUUID() } },
-    user: { modelName: "User" },
-    session: { modelName: "Session" },
-    account: { modelName: "Account" },
-    verification: { modelName: "Verification" },
+    user: { modelName: schema.models.User.name },
+    session: { modelName: schema.models.Session.name },
+    account: { modelName: schema.models.Account.name },
+    verification: { modelName: schema.models.Verification.name },
     emailAndPassword: { enabled: true, autoSignIn: false },
     plugins: [openAPI()],
 });

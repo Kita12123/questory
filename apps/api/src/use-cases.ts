@@ -1,11 +1,11 @@
 import { ORMError, ORMErrorReason, type ClientOptions, type ClientContract } from "@zenstackhq/orm";
 import { Ajv } from "ajv";
 import formats from "ajv-formats";
-import type { SchemaType } from "./generated/zenstack/schema.js";
-import type { Item, ItemData, ItemPlan, Purchase, PurchaseData } from "./generated/zenstack/models.js";
+import type { SchemaType } from "@questory/ssot/schema";
+import type { ExchangeRates, Item, ItemData, ItemPlan, Purchase, PurchaseData } from "@questory/ssot/models";
 
 type Database = ClientContract<SchemaType>;
-type Rates = { base: string; rates: Record<string, number>; updatedAt: string };
+type Rates = Pick<ExchangeRates, "base" | "updatedAt"> & { rates: Record<string, number> };
 
 function invalid(message: string): never {
     throw new ORMError(ORMErrorReason.INVALID_INPUT, message);

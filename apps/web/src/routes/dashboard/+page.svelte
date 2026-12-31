@@ -16,8 +16,7 @@
 	import IconWorld from '@tabler/icons-svelte/icons/world';
 	import logo from '$lib/assets/favicon.svg';
 	import hills from '$lib/assets/hills.svg';
-	import { getMe } from '$lib/generated/user/user';
-	import type { User } from '$lib/generated/model/user';
+	import { auth } from '$lib/auth';
 	import { ApiError } from '$lib/request';
 	import {
 		query,
@@ -25,7 +24,6 @@
 		createGroup,
 		renameGroup,
 		remove,
-		signOut,
 		type Dashboard,
 		type GroupDetail,
 		type ItemDetail
@@ -44,7 +42,7 @@
 		rates: '為替レート'
 	};
 	type Mode = keyof typeof titles;
-	let user = $state<User>();
+	let user = $state<typeof auth.$Infer.Session.user>();
 	let dashboard = $state<Dashboard>();
 	let group = $state<GroupDetail>();
 	let busy = $state(false);
@@ -120,7 +118,10 @@
 	}
 	function load() {
 		return run(async () => {
-			user = await getMe();
+			const { data, error } = await auth.getSession();
+			if (error) throw new ApiError(error.status);
+			if (!data) throw new ApiError(401);
+			user = data.user;
 			await refresh();
 		});
 	}
@@ -210,7 +211,8 @@
 				disabled={busy}
 				onclick={() =>
 					run(async () => {
-						await signOut();
+						const { error } = await auth.signOut();
+						if (error) throw new ApiError(error.status);
 						await goto(resolve('/login'), { replaceState: true });
 					})}
 			>

@@ -4,18 +4,15 @@
   "devDependencies": {
     "@types/node": "^26.2.0",
     "@types/pg": "^8",
-    "@zenstackhq/cli": "3.10.5",
-    "openapi-typescript": "^7",
     "tsx": "^4.19.0",
     "typescript": "^5.x",
-    "zenstack-docs-plugin": "0.2.1"
+    "@zenstackhq/cli": "3.10.5"
   },
   "dependencies": {
     "@hono/node-server": "^1",
     "@hono/swagger-ui": "^0.5",
     "@zenstackhq/orm": "3.10.5",
     "@zenstackhq/plugin-policy": "3.10.5",
-    "@zenstackhq/schema": "3.10.5",
     "@zenstackhq/server": "3.10.5",
     "ajv": "^8",
     "ajv-formats": "^3",
@@ -23,17 +20,15 @@
     "dotenv": "^17.4.2",
     "hono": "^4",
     "pg": "^8",
-    "yaml": "^2",
-    "zenstack-api-slicing": "0.2.0"
+    "zenstack-api-slicing": "0.2.0",
+    "@questory/ssot": "1.0.0"
   },
   "scripts": {
     "dev": "tsx src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "generate": "npm run generate:openapi && npm run generate:zenstack",
-    "generate:openapi": "openapi-typescript ../../packages/openapi/openapi.yaml -o src/generated/contract.ts",
-    "generate:zenstack": "zen generate -o src/generated/zenstack && node --import tsx scripts/schema-docs.mjs",
-    "db:push": "zen db push --schema schema.zmodel",
+    "generate": "npm --prefix ../.. run generate",
+    "db:push": "zen db push --schema ../../ssot/schema.zmodel",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "type": "module"

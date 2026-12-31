@@ -14,8 +14,7 @@
 	} from '$lib/components/ui/card';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	// Orvalで生成されたAPI Client
-	import { login } from '$lib/generated/auth/auth';
+	import { auth } from '$lib/auth';
 
 	let email = $state('');
 	let password = $state('');
@@ -27,10 +26,11 @@
 		isLoading = true;
 
 		try {
-			await login({
+			const { error } = await auth.signIn.email({
 				email,
 				password
 			});
+			if (error) throw error;
 
 			await goto(resolve('/dashboard'));
 		} catch {

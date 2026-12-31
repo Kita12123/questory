@@ -1,0 +1,26 @@
+{
+  "name": "@questory/ssot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./schema": "./dist/generated/schema.js",
+    "./models": "./dist/generated/models.js",
+    "./slicing": "./dist/generated/api-slicing.generated.js"
+  },
+  "scripts": {
+    "generate": "zen generate --schema schema.zmodel -o generated && tsc && node format-docs.mjs"
+  },
+  "dependencies": {
+    "@zenstackhq/orm": "3.10.5",
+    "@zenstackhq/schema": "3.10.5"
+  },
+  "devDependencies": {
+    "@zenstackhq/cli": "3.10.5",
+    "@zenstackhq/plugin-policy": "3.10.5",
+    "typescript": "^5.x",
+    "zenstack-api-slicing": "0.2.0",
+    "zenstack-docs-plugin": "0.2.1"
+  }
+}

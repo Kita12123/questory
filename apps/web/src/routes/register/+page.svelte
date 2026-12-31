@@ -15,7 +15,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 
-	import { register } from '$lib/generated/auth/auth';
+	import { auth } from '$lib/auth';
 
 	let email = $state('');
 	let password = $state('');
@@ -35,10 +35,12 @@
 		isLoading = true;
 
 		try {
-			await register({
+			const { error } = await auth.signUp.email({
+				name: email.split('@')[0],
 				email,
 				password
 			});
+			if (error) throw error;
 
 			await goto(resolve('/login'));
 		} catch {
