@@ -2,6 +2,8 @@ services:
   - type: web
     name: questory
     runtime: node
+    branch: main
+    autoDeployTrigger: off
     region: singapore
     plan: free
     buildCommand: >-
