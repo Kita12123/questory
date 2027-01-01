@@ -44,6 +44,16 @@ npm test -w api
 
 - `BETTER_AUTH_URL` は API のオリジン、`WEB_ORIGIN` は Cookie 付きアクセスを許可する Web のオリジンです。開発時は両方とも localhost に揃えます。公開環境では HTTPS を使い、同一サイト内に配置します。
 - `BETTER_AUTH_SECRET` は環境ごとにランダムな値を設定します。リポジトリには含めません。
+
+## Render 本番運用
+
+- Render の Settings で Branch を `main`、Auto-Deploy を Off、Health Check Path を `/live` にします。無料プランでの定期監視は DB を起こしません。起動前の `db:push` には DB が必要です。
+- Node ランタイムの Build Command は `npm install --include=dev && npm run build`、Start Command は `npm run db:push -w api && node apps/api/render.mjs` です。既存の旧ビルドコマンドは互換スクリプトで動作します。更新する場合は Settings で変更し、意図しないデプロイを避けるため反映時期を確認してください。
+- Environment の `DATABASE_URL` は Neon のホスト名を使用します。Prisma 6 のスキーマ同期用には `sslmode=require` と `sslaccept=strict` を指定し、他の接続パラメーターや資格情報は保持します。必要な変更は Save only で保存し、次の計画デプロイで反映します。アプリは pg に渡す URL だけを `sslmode=verify-full` にします。環境変数全体を verify-full にすると Prisma 6 の対応範囲を外れます。
+- Render Free の公開入口が Cloudflare を通る構成でのみ、単一の `CF-Connecting-IP` を使います。欠落・複数値・不正値では Better Auth の共有制限を維持します。直接アクセスやプライベート通信を許す構成に変える前に、入口でこのヘッダーを確実に上書きするか、信頼できるプロキシ範囲を再確認してください。
+- GitHub Actions の Secrets に対象サービスの `RENDER_DEPLOY_HOOK_URL` を保存します。Deploy to Render を main で手動実行すると、その実行の SHA を Hook の ref に指定します。Render 提供の `RENDER_GIT_COMMIT` を実行時に読みます。手動設定や Docker ビルドへの埋め込みは不要です。
+- 検証は最大20分、1回最大90秒、再試行間隔15秒です。ジョブ全体は25分です。両エンドポイントの200、SHA一致、`/health` の `database: ok` を確認します。失敗時は Step Summary と各試行のログを Render の Events、起動ログと照合します。Hook の再送は自動化していません。
+- 反映後は通常のログインで IP 警告が出ないこと、DB 利用時に SSL 警告が出ないことを Render Logs で確認します。IP 警告が続く場合はヘッダーの転送と上書きを確認し、未検証の転送ヘッダーを追加しないでください。
 - Web の API 接続先は既定で `http://localhost:3000` です。変更する場合は `apps/web/.env` の `PUBLIC_API_URL` に API のオリジンを設定し、Web を再起動します。
 
 ## Web のデータ取得

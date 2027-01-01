@@ -13,7 +13,12 @@ export const auth = betterAuth({
     baseURL,
     trustedOrigins: [webOrigin],
     database: pool,
-    advanced: { database: { generateId: () => crypto.randomUUID() } },
+    advanced: {
+        database: { generateId: () => crypto.randomUUID() },
+        // Render Free accepts public ingress through Cloudflare only. Never fall
+        // back to a client-supplied X-Forwarded-For chain or guessed proxy CIDRs.
+        ipAddress: process.env.RENDER === "true" ? { ipAddressHeaders: ["cf-connecting-ip"] } : undefined,
+    },
     user: { modelName: schema.models.User.name },
     session: { modelName: schema.models.Session.name },
     account: { modelName: schema.models.Account.name },

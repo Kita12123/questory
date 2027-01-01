@@ -13,6 +13,16 @@ import { pool, forUser, type Database } from "./lib/db.js";
 import { rpcPath } from "@questory/ssot";
 
 export const app = new Hono<{ Variables: { db: Database } }>();
+app.on("GET", ["/live", "/health"], async c => {
+    c.header("Cache-Control", "no-store");
+    const sha = process.env.RENDER_GIT_COMMIT;
+    if (sha && /^[a-f0-9]{40}$/i.test(sha)) c.header("X-Deploy-Commit", sha.toLowerCase());
+    if (c.req.path === "/live") return c.text("ok");
+    const probe = { text: "SELECT 1", query_timeout: 10000 };
+    const database = await pool.query(probe).then(() => "ok", () => "error");
+    return c.json({ status: database, database }, database === "ok" ? 200 : 503);
+});
+
 app.use(cors({ origin: webOrigin, credentials: true }));
 app.use(bodyLimit({ maxSize: 1024 * 1024 }));
 app.use(async (c, next) => {
@@ -74,10 +84,6 @@ async function rpcSpec() {
 }
 let spec: ReturnType<typeof rpcSpec> | undefined;
 app.on("GET", ["/openapi.json", "/crud.json"], async c => c.json(await (spec ??= rpcSpec())));
-app.get("/health", async c => {
-    const database = await pool.query("SELECT 1").then(() => "ok", () => "error");
-    return c.json({ status: database, database }, database === "ok" ? 200 : 503);
-});
 app.on(["GET", "POST"], "/api/auth/*", c => auth.handler(c.req.raw));
 
 app.use("/api/*", async (c, next) => {
